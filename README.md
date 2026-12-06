@@ -7,6 +7,10 @@
 
 Rust + macroquad · браузер, телефон, Windows, Linux · русский, қазақша, English
 
+### [▶ Играть в браузере: nutcracker-snow-siege.netlify.app](https://nutcracker-snow-siege.netlify.app)
+
+Команда 4 · VirtusPro · Рождественский геймдев-хакатон
+
 <img src="docs/screenshots/menu.png" width="49%"> <img src="docs/screenshots/battle.png" width="49%">
 <img src="docs/screenshots/boss.png" width="49%"> <img src="docs/screenshots/boss_final.png" width="49%">
 
