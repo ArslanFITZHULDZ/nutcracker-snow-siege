@@ -37,6 +37,13 @@ const MAIN: [&str; 6] = [
     "records",
     "preview",
 ];
+/// Main menu entries. The animation preview is a developer tool: players never
+/// see it; native builds show it only under `SNOW_SIEGE_AUTOPLAY=preview`.
+fn main_items() -> Vec<&'static str> {
+    let dev = !cfg!(target_arch = "wasm32") && std::env::var("SNOW_SIEGE_AUTOPLAY").as_deref() == Ok("preview");
+    MAIN.iter().copied().filter(|i| dev || *i != "preview").collect()
+}
+
 const SETTINGS: [&str; 10] = [
     "language",
     "music",
@@ -89,7 +96,7 @@ impl MenuScene {
 
     fn items_for(&self, ctx: &Ctx) -> Vec<&'static str> {
         match self.page {
-            Page::Main => MAIN.to_vec(),
+            Page::Main => main_items(),
             Page::Setup => Self::setup_items(ctx),
             Page::Settings => SETTINGS.to_vec(),
             _ => vec!["back"],
@@ -376,7 +383,7 @@ impl MenuScene {
                         .center()
                         .outlined(1.5),
                 );
-                for (i, item) in MAIN.iter().enumerate() {
+                for (i, item) in main_items().iter().enumerate() {
                     let label = if *item == "tut_restart" {
                         ctx.tr("controls_tutorial")
                     } else {
@@ -454,8 +461,11 @@ impl MenuScene {
                             Difficulty::Challenge => "ui/difficulty_challenge.png",
                         };
                         if let Some(tex) = a.tex(icon) {
-                            draw_texture_ex(tex, r.x + r.w * 0.5 - 24.0, r.y + 3.0, WHITE,
-                                DrawTextureParams { dest_size: Some(vec2(48.0, 48.0)), ..Default::default() });
+                            // right beside the value it illustrates
+                            let vw = ui::measure(a, &format!("‹  {val}  ›"), 24.0, ui::FontKind::Body).x;
+                            let ix = r.x + r.w - 20.0 - vw - 46.0;
+                            draw_texture_ex(tex, ix, r.y + 7.0, WHITE,
+                                DrawTextureParams { dest_size: Some(vec2(40.0, 40.0)), ..Default::default() });
                         }
                     }
                 }

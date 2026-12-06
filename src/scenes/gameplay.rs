@@ -516,8 +516,6 @@ pub fn draw_backdrop(ctx: &Ctx, cam_left: f32, t: f32, storm: f32, sunrise: f32,
             );
         }
     }
-    // Karaganda terrikons (spoil heaps) and a mine headframe on the horizon
-    draw_terrikons(cam_left, sunrise);
     // storm haze
     draw_rectangle(0.0, 0.0, VW, VH, with_alpha(palette::ICE_FOG, storm * 0.18));
     if let Some(h) = a.tex("environment/hills.png") {
@@ -549,75 +547,6 @@ pub fn draw_backdrop(ctx: &Ctx, cam_left: f32, t: f32, storm: f32, sunrise: f32,
                     with_alpha(palette::WARM, 0.55 * fl * (1.0 - sunrise * 0.7)),
                 );
             }
-        }
-    }
-}
-
-fn draw_terrikons(cam_left: f32, sunrise: f32) {
-    let span = 2200.0;
-    let off = -cam_left * 0.15;
-    let body = lerp_color(
-        Color::new(0.33, 0.4, 0.5, 1.0),
-        Color::new(0.6, 0.5, 0.52, 1.0),
-        sunrise * 0.6,
-    );
-    let snow = lerp_color(
-        Color::new(0.82, 0.86, 0.92, 1.0),
-        Color::new(1.0, 0.9, 0.85, 1.0),
-        sunrise,
-    );
-    let base_y = 372.0;
-    for rep in -1..2 {
-        let ox = ((off % span) + span) % span - span + rep as f32 * span;
-        for (cx, hw, h) in [
-            (260.0, 170.0, 120.0),
-            (470.0, 120.0, 85.0),
-            (1500.0, 200.0, 140.0),
-        ] {
-            let x = ox + cx;
-            if x + hw < -50.0 || x - hw > VW + 50.0 {
-                continue;
-            }
-            let top = vec2(x, base_y - h);
-            draw_triangle(
-                vec2(x - hw - 3.0, base_y),
-                vec2(x + hw + 3.0, base_y),
-                top - vec2(0.0, 3.0),
-                palette::INK,
-            );
-            draw_triangle(vec2(x - hw, base_y), vec2(x + hw, base_y), top, body);
-            let k = 0.28;
-            draw_triangle(
-                top,
-                top + vec2(-hw * k, h * k),
-                top + vec2(hw * k, h * k),
-                snow,
-            );
-        }
-        // headframe (копёр)
-        let hx = ox + 1050.0;
-        if hx > -100.0 && hx < VW + 100.0 {
-            let c = palette::INK;
-            draw_line(hx - 30.0, base_y, hx, base_y - 120.0, 5.0, c);
-            draw_line(hx + 30.0, base_y, hx, base_y - 120.0, 5.0, c);
-            draw_line(hx + 30.0, base_y, hx + 60.0, base_y - 70.0, 4.0, c);
-            draw_line(hx - 18.0, base_y - 50.0, hx + 18.0, base_y - 50.0, 3.0, c);
-            draw_circle_lines(hx, base_y - 120.0, 13.0, 4.0, c);
-            draw_rectangle(hx + 40.0, base_y - 40.0, 70.0, 40.0, c);
-            draw_rectangle(
-                hx + 50.0,
-                base_y - 30.0,
-                10.0,
-                10.0,
-                with_alpha(palette::WARM, 0.8 * (1.0 - sunrise)),
-            );
-            draw_rectangle(
-                hx + 80.0,
-                base_y - 30.0,
-                10.0,
-                10.0,
-                with_alpha(palette::WARM, 0.8 * (1.0 - sunrise)),
-            );
         }
     }
 }
@@ -683,22 +612,27 @@ pub fn draw_scene(ctx: &Ctx, w: &World, windows: &[Vec2], bliz: &crate::particle
             continue;
         }
         if let Some(tex) = a.tex("environment/lamp.png") {
+            // painted post only (the texture's own lantern is cut off), then
+            // one animated lantern head sized to the post: never two heads
+            let cut = 78.0;
             draw_texture_ex(
                 tex,
                 lx - 40.0,
-                g - 252.0,
+                g - 252.0 + cut,
                 WHITE,
-                DrawTextureParams::default(),
+                DrawTextureParams {
+                    source: Some(Rect::new(0.0, cut, tex.width(), tex.height() - cut)),
+                    ..Default::default()
+                },
             );
-            // animated lantern head (flickering flame) over the painted one
             sprite(
                 a,
                 r,
                 "env_anim",
                 &env_frame("lantern_top", t, 5.0, i as f32 * 0.29),
-                vec2(*lx, g - 175.0),
+                vec2(*lx, g - 252.0 + cut + 12.0),
                 &Sprite {
-                    scale: 0.265,
+                    scale: 0.29,
                     ..Default::default()
                 },
             );
@@ -2137,112 +2071,121 @@ fn draw_hazards_front(a: &Assets, r: &Renderer, w: &World, t: f32) {
     }
 }
 
-/// Ice flush with the snow: glossy sheet with soft snowy rims, depth tone,
-/// cracks, a slow travelling sheen and warm lamp reflections. Melts into a
+/// Frozen puddle set into the snow: an irregular, flat sheet with no ink
+/// outline, a soft snowy bevel, sky reflection fading from deep blue at the
+/// back to pale at the front, hairline cracks and a slow glint. Melts into a
 /// dark rippling puddle.
 fn draw_ice(a: &Assets, z: &crate::snow::IceZone, g: f32, t: f32) {
     let (x0, x1) = (z.x0, z.x1);
     let w = x1 - x0;
     let frozen = (1.0 - z.water).clamp(0.0, 1.0);
-    let y = g + 2.0;
-    let hh = 9.0;
-    let sheet = |inset: f32, dy: f32, h: f32, c: Color| {
-        draw_rectangle(x0 + inset, y - h + dy, w - inset * 2.0, h * 2.0, c);
-        draw_ellipse(x0 + inset, y + dy, h * 1.6, h, 0.0, c);
-        draw_ellipse(x1 - inset, y + dy, h * 1.6, h, 0.0, c);
+    let cx = (x0 + x1) * 0.5;
+    let cy = g + 6.0;
+    let (ra, rb) = (w * 0.5, 9.0);
+    let mut seed = (x0.abs() as u32 | 1).wrapping_mul(2654435761);
+    let mut rnd = move || {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        (seed % 1000) as f32 / 1000.0
     };
-    // thin ink rim, then surface and depth
-    sheet(0.0, 0.0, hh + 1.5, with_alpha(palette::INK, 0.35));
-    let ice = Color::new(0.74, 0.87, 0.96, 1.0);
-    let water = Color::new(0.30, 0.42, 0.55, 1.0);
-    sheet(0.0, 0.0, hh, lerp_color(water, ice, frozen));
-    sheet(
-        10.0,
-        2.0,
-        hh * 0.45,
-        with_alpha(
-            lerp_color(water, Color::new(0.52, 0.70, 0.86, 1.0), frozen),
-            0.8,
-        ),
-    );
+    // organic rim: a squashed superellipse with a few smooth wobbles
+    let n = 48;
+    let (p1, p2) = (rnd() * 6.28, rnd() * 6.28);
+    let rim: Vec<Vec2> = (0..n)
+        .map(|i| {
+            let th = i as f32 / n as f32 * std::f32::consts::TAU;
+            let (c, sn) = (th.cos(), th.sin());
+            let k = 1.0 + 0.05 * (th * 3.0 + p1).sin() + 0.03 * (th * 5.0 + p2).sin();
+            vec2(
+                cx + c.signum() * c.abs().powf(0.55) * ra * k,
+                cy + sn.signum() * sn.abs().powf(0.8) * rb * k,
+            )
+        })
+        .collect();
+    let at = |p: Vec2, grow: f32, dy: f32| vec2(cx + (p.x - cx) * grow, cy + (p.y - cy) * grow + dy);
+    let col = |c: Color| [(c.r * 255.0) as u8, (c.g * 255.0) as u8, (c.b * 255.0) as u8, (c.a * 255.0) as u8];
+    let vtx = |p: Vec2, c: Color| Vertex::new(p.x, p.y, 0.0, 0.0, 0.0, Color::from_rgba(col(c)[0], col(c)[1], col(c)[2], col(c)[3]));
+    // depth tones: back edge reflects the night sky, front catches the snow light
+    let back = lerp_color(Color::new(0.18, 0.27, 0.38, 1.0), Color::new(0.44, 0.60, 0.76, 1.0), frozen);
+    let front = lerp_color(Color::new(0.26, 0.36, 0.48, 1.0), Color::new(0.80, 0.90, 0.97, 1.0), frozen);
+    let mid = lerp_color(back, front, 0.55);
+    let snow_shade = Color::new(0.70, 0.76, 0.84, 0.85);
+    let mut verts = Vec::with_capacity(n * 3 + 1);
+    let mut idx: Vec<u16> = Vec::new();
+    verts.push(vtx(vec2(cx, cy), mid));
+    for p in &rim {
+        let f = ((p.y - (cy - rb)) / (2.0 * rb)).clamp(0.0, 1.0);
+        verts.push(vtx(*p, lerp_color(back, front, f)));
+    }
+    // bevel: the sheet sits a little below the snow, so a shaded lip at the
+    // back and a lit lip at the front, fading out into the snow
+    for p in &rim {
+        let f = ((p.y - (cy - rb)) / (2.0 * rb)).clamp(0.0, 1.0);
+        let c = lerp_color(snow_shade, Color::new(0.93, 0.95, 0.97, 0.9), f);
+        verts.push(vtx(at(*p, 1.0, 0.0), c));
+    }
+    for p in &rim {
+        let mut c = palette::OLD_SNOW;
+        c.a = 0.0;
+        verts.push(vtx(at(*p, 1.0 + 14.0 / ra.max(20.0), 0.0) + vec2(0.0, if p.y < cy { -5.0 } else { 4.0 }), c));
+    }
+    let nn = n as u16;
+    for i in 0..nn {
+        let j = (i + 1) % nn;
+        // sheet
+        idx.extend_from_slice(&[0, 1 + i, 1 + j]);
+        // bevel ring (rim -> transparent snow)
+        let (a0, a1) = (1 + nn + i, 1 + nn + j);
+        let (b0, b1) = (1 + 2 * nn + i, 1 + 2 * nn + j);
+        idx.extend_from_slice(&[a0, b0, b1, a0, b1, a1]);
+    }
+    // draw the soft bevel first, then the sheet over it
+    let ring = Mesh { vertices: verts.clone(), indices: idx.iter().skip(n * 3).copied().collect(), texture: None };
+    draw_mesh(&ring);
+    let sheet = Mesh { vertices: verts, indices: idx[..n * 3].to_vec(), texture: None };
+    draw_mesh(&sheet);
+
     if frozen > 0.3 {
-        // deterministic cracks
-        let mut seed = (x0 as u32).wrapping_mul(2654435761);
-        let mut next = || {
-            seed ^= seed << 13;
-            seed ^= seed >> 17;
-            seed ^= seed << 5;
-            (seed % 1000) as f32 / 1000.0
-        };
-        let n = (w / 70.0) as i32;
-        for _ in 0..n {
-            let cx = x0 + 20.0 + next() * (w - 40.0);
-            let mut p = vec2(cx, y - hh * 0.6 + next() * hh * 1.2);
+        // hairline cracks radiating from a couple of impact points
+        let cracks = (w / 110.0).max(1.0) as i32;
+        for _ in 0..cracks {
+            let mut p = vec2(x0 + ra * 0.3 + rnd() * w * 0.7, cy - rb * 0.3 + rnd() * rb * 0.6);
             for _ in 0..3 {
-                let q = p + vec2(next() * 26.0 - 13.0, next() * 8.0 - 4.0);
-                draw_line(
-                    p.x,
-                    p.y,
-                    q.x,
-                    q.y,
-                    1.4,
-                    with_alpha(Color::new(0.95, 0.98, 1.0, 1.0), 0.7 * frozen),
-                );
+                let q = p + vec2(rnd() * 30.0 - 15.0, rnd() * 6.0 - 3.0);
+                let q = vec2(q.x.clamp(x0 + 14.0, x1 - 14.0), q.y.clamp(cy - rb * 0.6, cy + rb * 0.6));
+                draw_line(p.x, p.y, q.x, q.y, 1.0, with_alpha(WHITE, 0.45 * frozen));
                 p = q;
             }
         }
-        // travelling sheen
-        let sx = x0 + ((t * 0.12 + x0 * 0.001).fract()) * (w + 120.0) - 60.0;
-        for k in 0..3 {
-            let xx = sx + k as f32 * 14.0;
-            if xx > x0 + 6.0 && xx < x1 - 6.0 {
-                draw_line(
-                    xx - 8.0,
-                    y + 5.0,
-                    xx + 8.0,
-                    y - 5.0,
-                    3.0 - k as f32,
-                    with_alpha(WHITE, 0.6 * frozen),
-                );
-            }
+        // long sky-reflection streaks
+        for k in 0..2 {
+            let sx = cx - ra * 0.45 + k as f32 * ra * 0.6;
+            draw_line(sx, cy - 2.0 + k as f32 * 2.0, sx + ra * 0.28, cy - 4.0 + k as f32 * 2.0, 1.6, with_alpha(WHITE, 0.35 * frozen));
         }
-        let gx = x0 + ((t * 0.3 + x0 * 0.01).fract()) * w;
-        glow(a, vec2(gx, y - 2.0), 14.0, with_alpha(WHITE, 0.6 * frozen));
+        // slow travelling glint
+        let gx = x0 + 18.0 + ((t * 0.12 + x0 * 0.001).fract()) * (w - 36.0);
+        glow(a, vec2(gx, cy - 1.0), 16.0, with_alpha(WHITE, 0.5 * frozen));
         // warm lamp reflections
         for lx in [640.0, 1330.0, 1880.0, 2520.0] {
-            if lx > x0 && lx < x1 {
-                draw_ellipse(
-                    lx,
-                    y,
-                    26.0,
-                    4.0,
-                    0.0,
-                    with_alpha(palette::WARM, 0.45 * frozen),
-                );
+            if lx > x0 + 10.0 && lx < x1 - 10.0 {
+                glow(a, vec2(lx, cy), 26.0, with_alpha(palette::WARM, 0.45 * frozen));
             }
         }
     }
     if z.water > 0.05 {
         for k in 0..3 {
             let ph = (t * 0.8 + k as f32 * 0.33).fract();
-            let cx = x0 + w * (0.25 + 0.25 * k as f32);
+            let rx = x0 + w * (0.25 + 0.25 * k as f32);
             draw_ellipse_lines(
-                cx,
-                y,
-                10.0 + ph * 40.0,
-                2.0 + ph * 5.0,
+                rx,
+                cy,
+                10.0 + ph * 30.0,
+                1.5 + ph * 4.0,
                 0.0,
-                1.5,
-                with_alpha(WHITE, (1.0 - ph) * 0.5 * z.water),
+                1.2,
+                with_alpha(WHITE, (1.0 - ph) * 0.45 * z.water),
             );
-        }
-    }
-    // snow drifting onto both rims
-    for (ex, dir) in [(x0, 1.0), (x1, -1.0)] {
-        for k in 0..4 {
-            let xx = ex + dir * k as f32 * 9.0;
-            let r = 10.0 - k as f32 * 2.0;
-            draw_circle(xx, y + 4.0, r, palette::OLD_SNOW);
         }
     }
 }

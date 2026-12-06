@@ -202,13 +202,18 @@ pub struct Loader {
 impl Loader {
     pub fn new(max_stage: u8) -> Loader {
         let mut jobs: Vec<(Job, u8)> = Vec::new();
+        // the loading card's backdrop goes first (jobs keep their order per stage)
+        let first = "environment/bg_far.png";
+        if TEXTURES.iter().any(|t| t.0 == first && t.1 <= max_stage) {
+            jobs.push((Job::Texture(first), 0));
+        }
         for (n, f, s) in ATLASES {
             if *s <= max_stage {
                 jobs.push((Job::Atlas(n, f), *s));
             }
         }
         for (t, s) in TEXTURES {
-            if *s <= max_stage {
+            if *s <= max_stage && *t != first {
                 jobs.push((Job::Texture(t), *s));
             }
         }

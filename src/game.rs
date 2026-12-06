@@ -192,11 +192,14 @@ pub async fn run() {
     if !cfg!(target_arch = "wasm32") && std::env::var("SNOW_SIEGE_NOMIX").is_ok() {
         ctx.renderer.mix = None;
     }
-    platform::loading_done();
+    // the HTML loading overlay stays up until the watercolour backdrop is in,
+    // so the hand-over to the in-game loading card shows no flat frame
+    let mut overlay_up = true;
 
     let mut scene: Option<Scene> = None;
     let mut title_tapped = false;
-    let mut iris_open = 0.0f32;
+    // the HTML overlay fades out on its own: no iris on the very first card
+    let mut iris_open = 1.0f32;
     let mut pending: Option<SceneCmd> = None;
     let mut fps_acc = 0.0;
     let mut fps_n = 0;
@@ -217,6 +220,14 @@ pub async fn run() {
             fps_n = 0;
         }
         ctx.loader.poll(&mut ctx.assets);
+        if overlay_up
+            && (ctx.assets.tex("environment/bg_far.png").is_some()
+                || ctx.loader.stage_ready(1)
+                || ctx.time > 6.0)
+        {
+            overlay_up = false;
+            platform::loading_done();
+        }
         ctx.quality.update(dt);
         ctx.renderer.prepare(ctx.quality.render_scale);
         ctx.renderer.post_enabled = ctx.quality.post();

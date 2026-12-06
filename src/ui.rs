@@ -238,16 +238,20 @@ pub fn iris(center: Vec2, open: f32) {
     }
     let max_r = 1500.0;
     let r = (open.clamp(0.0, 1.0)).powf(1.6) * max_r;
-    let thick = 2400.0;
-    draw_poly_lines(
-        center.x,
-        center.y,
-        96,
-        r + thick * 0.5,
-        0.0,
-        thick,
-        palette::INK,
-    );
+    // ink everywhere outside the circle: a triangle-strip annulus out to well
+    // past the screen corners (draw_poly_lines with a huge thickness leaves
+    // the outside unfilled on many GPUs, so it is built by hand)
+    let outer = 3000.0;
+    let n = 96;
+    for i in 0..n {
+        let a0 = i as f32 / n as f32 * std::f32::consts::TAU;
+        let a1 = (i + 1) as f32 / n as f32 * std::f32::consts::TAU;
+        let (d0, d1) = (vec2(a0.cos(), a0.sin()), vec2(a1.cos(), a1.sin()));
+        let (i0, i1) = (center + d0 * r, center + d1 * r);
+        let (o0, o1) = (center + d0 * outer, center + d1 * outer);
+        draw_triangle(i0, o0, o1, palette::INK);
+        draw_triangle(i0, o1, i1, palette::INK);
+    }
     if r < 2.0 {
         draw_rectangle(0.0, 0.0, 1280.0, 720.0, palette::INK);
     } else {
@@ -458,7 +462,9 @@ pub fn hud(assets: &Assets, w: &World, input: &Input, strings: &Strings, lang: L
     }
     let p = &w.players[0];
 
-    // --- wave & castle
+    // --- wave & castle (the tutorial prompt takes this spot during training)
+    let tutorial = matches!(w.waves.stage, crate::waves::Stage::Tutorial);
+    if !tutorial {
     let cx = 640.0;
     plaque(assets, Rect::new(cx - 170.0, 10.0, 340.0, 70.0), 0.95);
     let wave_label = match w.waves.stage {
@@ -518,6 +524,7 @@ pub fn hud(assets: &Assets, w: &World, input: &Input, strings: &Strings, lang: L
         ccol,
         Color::new(0.2, 0.1, 0.1, 1.0),
     );
+    }
 
     // --- ultimate gauge
     let gx = 1280.0 - 340.0;
@@ -712,9 +719,8 @@ pub fn hud(assets: &Assets, w: &World, input: &Input, strings: &Strings, lang: L
             .map(|(a, b)| (a.as_str(), b.as_str()))
             .collect();
         let msg = strings.fmt(lang, key, &refs);
-        // co-op: the second hero plaque sits on the left, so shift right
-        let cx = if coop { 700.0 } else { 640.0 };
-        let r = Rect::new(cx - 340.0, 96.0, 680.0, 92.0);
+        // top centre, between the hero plaques and the ultimate gauge
+        let r = Rect::new(640.0 - 275.0, 12.0, 550.0, 96.0);
         let bob = (t * 2.0).sin() * 3.0;
         panel(assets, Rect::new(r.x, r.y + bob, r.w, r.h), 0.97);
         paragraph(
@@ -723,7 +729,7 @@ pub fn hud(assets: &Assets, w: &World, input: &Input, strings: &Strings, lang: L
             r.x + 34.0,
             r.y + 40.0 + bob,
             r.w - 68.0,
-            &TextStyle::body(22.0, palette::INK),
+            &TextStyle::body(20.0, palette::INK),
         );
         let step = w.waves.tutorial_step as usize;
         let total = crate::scenes::tutorial::STEPS.len();
@@ -764,7 +770,20 @@ pub fn hud(assets: &Assets, w: &World, input: &Input, strings: &Strings, lang: L
     for b in &w.banners {
         let k = b.t / b.dur;
         let a = ((1.0 - k) * 4.0).min(1.0) * (b.t * 6.0).min(1.0);
-        let s = strings.get(lang, &b.key).replace("{N}", &b.arg);
+        let mut s = strings.get(lang, &b.key).replace("{N}", &b.arg);
+        // hints name a control: show the player's actual key / button
+        use crate::input::Action as A;
+        for (ph, act) in [
+            ("{ULT}", A::Ult), ("{SLASH}", A::Slash), ("{SHOOT}", A::Shoot),
+            ("{JUMP}", A::Jump), ("{SLIDE}", A::Slide), ("{COLLECT}", A::Collect),
+            ("{BUILD}", A::Build), ("{ROLL}", A::Roll), ("{SELECT}", A::SelectNext),
+        ] {
+            if s.contains(ph) {
+                let (lbl, localized) = input.label(act);
+                let l = if localized { strings.get(lang, lbl).to_string() } else { lbl.to_string() };
+                s = s.replace(ph, &l);
+            }
+        }
         if b.big {
             let pop = 1.0 + (1.0 - (b.t * 4.0).min(1.0)) * 0.6;
             let st = TextStyle {

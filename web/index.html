@@ -14,9 +14,12 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="game.wasm" as="fetch" type="application/wasm" crossorigin>
 <style>
+  @font-face { font-family: "Lobster"; src: url("assets/fonts/Lobster-Regular.ttf") format("truetype"); font-display: swap; }
+  @font-face { font-family: "Noto Serif Display"; font-weight: 700; src: url("assets/fonts/NotoSerifDisplay-Bold.ttf") format("truetype"); font-display: swap; }
+  :root { --gold: #e3b45a; --gold-dark: #2a160c; --snow: #f3ead8; --night: #1b2433; --ink: #0d1119; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: #0d1119;
+    overflow: hidden; background: var(--ink);
     overscroll-behavior: none; touch-action: none;
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
@@ -29,52 +32,83 @@
     width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     outline: none; display: block; touch-action: none;
-    background: #0d1119;
+    background: var(--ink);
   }
+  /* same watercolour night as the in-game title card, so the hand-over is seamless */
   .overlay {
     position: fixed; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 18px;
-    color: #f3ead8; font: 600 clamp(15px, 2.6vmin, 22px)/1.35 Georgia, "Times New Roman", serif;
-    text-align: center; background: radial-gradient(ellipse at 50% 40%, #2b3850 0%, #0d1119 75%);
-    z-index: 10; transition: opacity .5s ease;
+    align-items: center; justify-content: center; gap: clamp(14px, 3vmin, 28px);
+    color: var(--snow); font: 700 clamp(14px, 2.4vmin, 20px)/1.4 "Noto Serif Display", Georgia, serif;
+    text-align: center; z-index: 10; transition: opacity .6s ease;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(13,17,25,0) 35%, rgba(13,17,25,.75) 100%),
+      url("assets/environment/bg_far.png") center / cover no-repeat,
+      linear-gradient(#2b3850, #1b2433 60%, #0d1119);
     padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
   }
   .overlay.done { opacity: 0; pointer-events: none; }
-  .overlay h1 { margin: 0; font-size: clamp(28px, 7vmin, 64px); color: #e8b64c;
-    text-shadow: 0 3px 0 #3a1f12, 0 0 24px rgba(232,182,76,.35); letter-spacing: .02em; }
-  .flake { width: 54px; height: 54px; animation: spin 2.4s linear infinite; }
+  .title { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .title h1 {
+    margin: 0; font: 400 clamp(46px, 13vmin, 128px)/1 "Lobster", Georgia, serif;
+    color: var(--gold); letter-spacing: .01em;
+    text-shadow: 0 .045em 0 var(--gold-dark), .03em .07em 0 var(--gold-dark), 0 0 .5em rgba(227,180,90,.25);
+    -webkit-text-stroke: .02em var(--gold-dark);
+  }
+  .title h2 {
+    margin: .15em 0 0; font: 400 clamp(24px, 6vmin, 58px)/1 "Lobster", Georgia, serif;
+    color: var(--snow); -webkit-text-stroke: .025em var(--gold-dark);
+    text-shadow: 0 .06em 0 var(--gold-dark);
+  }
+  /* film-strip progress bar, as in the game */
+  #bar {
+    position: relative; width: min(70vw, 420px); height: 22px; margin-top: 2vmin;
+    background: var(--gold-dark); border-radius: 3px; overflow: hidden;
+    box-shadow: 0 3px 0 rgba(0,0,0,.35);
+  }
+  #bar i {
+    position: absolute; inset: 0 auto 0 0; display: block; width: 8%;
+    background: var(--gold); transition: width .25s ease;
+  }
+  #bar::before, #bar::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 4px; z-index: 1;
+    background: repeating-linear-gradient(90deg, var(--gold-dark) 0 5px, transparent 5px 11px);
+  }
+  #bar::before { top: 3px; } #bar::after { bottom: 3px; }
+  .reel { width: clamp(38px, 7vmin, 58px); height: auto; animation: spin 2.4s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  #bar { width: min(60vw, 360px); height: 10px; border-radius: 6px; background: #273248; overflow: hidden;
-    box-shadow: inset 0 0 0 2px #0b0f16; }
-  #bar i { display: block; height: 100%; width: 8%; background: #e8b64c; transition: width .2s; }
+  #msg { opacity: .8; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+  .note { max-width: 34em; padding: 0 24px; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
   #ctxlost, #nogl { display: none; }
-  #ctxlost button { font: inherit; padding: 10px 24px; border-radius: 10px; border: 0; background: #e8b64c; color: #2a160c; }
-  noscript { color: #f3ead8; }
+  #ctxlost button {
+    font: inherit; padding: 10px 28px; border-radius: 8px; border: 3px solid var(--gold-dark);
+    background: var(--gold); color: var(--gold-dark); cursor: pointer; box-shadow: 0 3px 0 var(--gold-dark);
+  }
+  noscript { color: var(--snow); }
+  @media (prefers-reduced-motion: reduce) { .reel { animation: none; } }
 </style>
 </head>
 <body>
 <canvas id="glcanvas" tabindex="1"></canvas>
 
 <div id="loading" class="overlay">
-  <h1>Снежная осада</h1>
-  <svg class="flake" viewBox="-50 -50 100 100" aria-hidden="true">
-    <g stroke="#dfe9f7" stroke-width="7" stroke-linecap="round" fill="none">
-      <path d="M0-44V44M-38-22L38 22M-38 22L38-22"/>
-      <path d="M-10-34L0-24L10-34M-10 34L0 24L10 34M-34-8L-21-12L-25-25M34 8L21 12L25 25M-34 8L-21 12L-25 25M34-8L21-12L25-25"/>
-    </g>
-  </svg>
+  <div class="title"><h1>Щелкунчик</h1><h2>Снежная осада</h2></div>
   <div id="bar"><i></i></div>
+  <svg class="reel" viewBox="-50 -50 100 100" aria-hidden="true">
+    <circle r="46" fill="#f3ead8" stroke="#2a160c" stroke-width="6"/>
+    <g fill="#2a160c"><circle cy="-25" r="11"/><circle cy="25" r="11"/><circle cx="-25" r="11"/><circle cx="25" r="11"/></g>
+    <circle r="6" fill="#b3322b"/>
+  </svg>
   <div id="msg">Загрузка… · Loading… · Жүктелуде…</div>
 </div>
 
 <div id="nogl" class="overlay">
-  <h1>Снежная осада</h1>
-  <div>Браузер не поддерживает WebGL. Обновите браузер или включите аппаратное ускорение.<br>
+  <div class="title"><h1>Щелкунчик</h1><h2>Снежная осада</h2></div>
+  <div class="note">Браузер не поддерживает WebGL. Обновите браузер или включите аппаратное ускорение.<br>
   Your browser has no WebGL. Please update it or enable hardware acceleration.</div>
 </div>
 
 <div id="ctxlost" class="overlay">
-  <div>Видеоконтекст потерян (сворачивание или нехватка памяти). Прогресс сохранён.<br>
+  <div class="note">Видеоконтекст потерян (сворачивание или нехватка памяти). Прогресс сохранён.<br>
   The graphics context was lost. Your settings and records are saved.</div>
   <button onclick="location.reload()">Перезапустить · Restart</button>
 </div>
