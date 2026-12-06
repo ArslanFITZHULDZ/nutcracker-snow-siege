@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Щелкунчик: Снежная осада</title>
+<meta name="description" content="Новогодняя аркада tower defense в духе мультфильмов 1930-х. Rust + macroquad, браузер и телефон.">
+<link rel="icon" href="../web/favicon.png">
+<style>
+  @font-face { font-family: "Lobster"; src: url("../assets/fonts/Lobster-Regular.ttf"); font-display: swap; }
+  @font-face { font-family: "Noto Serif Display"; font-weight: 700; src: url("../assets/fonts/NotoSerifDisplay-Bold.ttf"); font-display: swap; }
+  :root { --gold:#e3b45a; --ink:#2a160c; --snow:#f3ead8; --night:#1b2433; --deep:#0d1119; --red:#b3322b; --paper:#efe6d2; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--deep); color:var(--snow); font:400 18px/1.6 "Noto Serif Display", Georgia, serif; }
+  h1, h2, .lob { font-family:"Lobster", Georgia, serif; font-weight:400; }
+  a { color:var(--gold); }
+
+  .hero {
+    min-height: 100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:48px 24px; position:relative;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(13,17,25,0) 30%, rgba(13,17,25,.85) 100%),
+      url("../assets/environment/bg_far.png") center/cover no-repeat;
+  }
+  .hero h1 { margin:0; font-size:clamp(56px,11vw,140px); line-height:1; color:var(--gold);
+    -webkit-text-stroke:.02em var(--ink); text-shadow:0 .045em 0 var(--ink), .03em .07em 0 var(--ink); }
+  .hero .sub { margin:.1em 0 0; font-size:clamp(28px,5vw,64px); color:var(--snow); font-family:"Lobster",serif;
+    -webkit-text-stroke:.025em var(--ink); text-shadow:0 .06em 0 var(--ink); }
+  .hero p.tag { max-width:36em; margin:28px auto 0; font-size:clamp(16px,2vw,21px); text-shadow:0 2px 0 rgba(0,0,0,.6); }
+  .btns { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:32px; }
+  .btn { display:inline-block; padding:12px 30px; border-radius:8px; border:3px solid var(--ink); text-decoration:none;
+    font-weight:700; box-shadow:0 4px 0 var(--ink); transition:transform .15s, box-shadow .15s; }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 6px 0 var(--ink); }
+  .btn.gold { background:var(--gold); color:var(--ink); }
+  .btn.wood { background:#6b3b22; color:var(--snow); }
+  .scroll { position:absolute; bottom:22px; opacity:.7; font-size:14px; animation:bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(6px); } }
+
+  section { max-width:1120px; margin:0 auto; padding:88px 24px; }
+  section h2 { font-size:clamp(38px,5vw,60px); color:var(--gold); margin:0 0 28px; text-align:center;
+    text-shadow:0 3px 0 var(--ink); }
+
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:22px; }
+  .shots figure { margin:0; background:var(--paper); padding:10px 10px 4px; border-radius:6px;
+    box-shadow:0 10px 30px rgba(0,0,0,.45); transform:rotate(var(--r,0deg)); transition:transform .25s; }
+  .shots figure:hover { transform:rotate(0) scale(1.02); }
+  .shots img { width:100%; display:block; border-radius:3px; }
+  .shots figcaption { color:var(--ink); text-align:center; padding:8px 0; font-weight:700; font-size:16px; }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .card { background:linear-gradient(#24314a,#1b2433); border:2px solid #3a4a66; border-radius:12px; padding:24px; }
+  .card .ic { font-size:34px; }
+  .card h3 { margin:8px 0 6px; color:var(--gold); font-size:21px; }
+  .card p { margin:0; opacity:.88; font-size:16px; }
+
+  .modes { width:100%; border-collapse:collapse; background:var(--paper); color:var(--ink); border-radius:10px; overflow:hidden; }
+  .modes th, .modes td { padding:14px 18px; text-align:left; border-bottom:1px solid #d4c7aa; }
+  .modes th { background:var(--ink); color:var(--gold); }
+
+  .stack { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+  .chip { padding:8px 16px; border-radius:999px; background:#24314a; border:1px solid #3a4a66; font-size:15px; }
+
+  footer { text-align:center; padding:48px 24px 64px; opacity:.7; font-size:15px; }
+  @media (prefers-reduced-motion: reduce) { .scroll { animation:none; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Щелкунчик</h1>
+  <div class="sub">Снежная осада</div>
+  <p class="tag">Новогодняя аркада tower defense в духе рисованных мультфильмов 1930-х.
+    Мышиный король ведёт войско на зимний замок, а Щелкунчик и его друзья отбиваются снежками, саблей и снежными крепостями.</p>
+  <div class="btns">
+    <a class="btn gold" href="../README.md#быстрый-старт-на-windows-1011">▶ Как запустить</a>
+    <a class="btn wood" href="#shots">Скриншоты</a>
+  </div>
+  <div class="scroll">▼ листайте</div>
+</header>
+
+<section id="shots">
+  <h2>Как это выглядит</h2>
+  <div class="shots">
+    <figure style="--r:-1deg"><img src="screenshots/menu.png" alt="Главное меню"><figcaption>Главное меню</figcaption></figure>
+    <figure style="--r:1deg"><img src="screenshots/battle.png" alt="Бой с мышами"><figcaption>Оборона замка</figcaption></figure>
+    <figure style="--r:1deg"><img src="screenshots/boss.png" alt="Мышиный король"><figcaption>Мышиный король</figcaption></figure>
+    <figure style="--r:-1deg"><img src="screenshots/boss_final.png" alt="Финальная фаза босса"><figcaption>Финальная фаза</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Что внутри</h2>
+  <div class="cards">
+    <div class="card"><div class="ic">❄️</div><h3>Снег — это ресурс</h3><p>Собирайте снег в сугробах и тратьте его на снежки, стены, башни и катящийся ком.</p></div>
+    <div class="card"><div class="ic">👑</div><h3>Босс с тремя фазами</h3><p>Мышиный король бросает бомбы, поднимает вихри и бьёт ударными волнами. С каждой фазой он злее.</p></div>
+    <div class="card"><div class="ic">🤖</div><h3>Честный ИИ-напарник</h3><p>Играет через тот же интерфейс команд, что и человек: уклоняется, строит, поднимает упавшего.</p></div>
+    <div class="card"><div class="ic">🌨️</div><h3>Живая погода</h3><p>Метель подсыпает снег, огненные мыши растапливают лёд, а лужи снова замерзают.</p></div>
+    <div class="card"><div class="ic">📱</div><h3>Везде</h3><p>Браузер, телефон с сенсорным управлением, геймпады, нативные сборки для Windows и Linux.</p></div>
+    <div class="card"><div class="ic">🌍</div><h3>Три языка</h3><p>Русский, қазақша, English. Есть пасхалка для Караганды.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Режимы</h2>
+  <table class="modes">
+    <tr><th>Режим</th><th>Кто играет</th></tr>
+    <tr><td>Один игрок</td><td>Вы защищаете замок</td></tr>
+    <tr><td>С ИИ-напарником</td><td>Второй герой под управлением компьютера</td></tr>
+    <tr><td>Два игрока</td><td>Двое на одном устройстве: клавиатура, геймпады или две половины экрана</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Технологии</h2>
+  <div class="stack">
+    <span class="chip">Rust</span><span class="chip">macroquad 0.4</span><span class="chip">WebAssembly</span>
+    <span class="chip">WebGL</span><span class="chip">симуляционные тесты</span><span class="chip">GitHub Actions</span>
+    <span class="chip">≈ 23 МБ веб-сборка</span>
+  </div>
+</section>
+
+<footer>Щелкунчик: Снежная осада · новогодний хакатон 2026</footer>
+</body>
+</html>
