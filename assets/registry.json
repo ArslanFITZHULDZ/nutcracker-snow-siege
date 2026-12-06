@@ -1,0 +1,335 @@
+{
+  "total_bytes": 18461050,
+  "files": [
+    {
+      "path": "audio/break.wav",
+      "bytes": 26504,
+      "sha1": "60f0d86ba95b"
+    },
+    {
+      "path": "audio/build.wav",
+      "bytes": 19888,
+      "sha1": "f79ed7a192f0"
+    },
+    {
+      "path": "audio/cannon.wav",
+      "bytes": 30912,
+      "sha1": "98c4415e57f1"
+    },
+    {
+      "path": "audio/click.wav",
+      "bytes": 3572,
+      "sha1": "74dd1959d165"
+    },
+    {
+      "path": "audio/collect.wav",
+      "bytes": 15478,
+      "sha1": "2e6ad0bbc5a8"
+    },
+    {
+      "path": "audio/crunch.wav",
+      "bytes": 9746,
+      "sha1": "d97bc353ab93"
+    },
+    {
+      "path": "audio/fanfare.wav",
+      "bytes": 57374,
+      "sha1": "de8ccda9366d"
+    },
+    {
+      "path": "audio/fire.wav",
+      "bytes": 22094,
+      "sha1": "d96d8c3c22c4"
+    },
+    {
+      "path": "audio/freeze.wav",
+      "bytes": 26504,
+      "sha1": "7e3eae4fc59a"
+    },
+    {
+      "path": "audio/hit.wav",
+      "bytes": 7982,
+      "sha1": "ad9d53bce861"
+    },
+    {
+      "path": "audio/hurt.wav",
+      "bytes": 15478,
+      "sha1": "8680a62caa0b"
+    },
+    {
+      "path": "audio/jump.wav",
+      "bytes": 10628,
+      "sha1": "727b8f70914e"
+    },
+    {
+      "path": "audio/land.wav",
+      "bytes": 9746,
+      "sha1": "bcf9e9c7e18b"
+    },
+    {
+      "path": "audio/laugh.wav",
+      "bytes": 48554,
+      "sha1": "4a5e660b5505"
+    },
+    {
+      "path": "audio/melt.wav",
+      "bytes": 30912,
+      "sha1": "864b00215022"
+    },
+    {
+      "path": "audio/music_battle.wav",
+      "bytes": 613610,
+      "sha1": "d97dce9ff628"
+    },
+    {
+      "path": "audio/music_boss.wav",
+      "bytes": 705644,
+      "sha1": "08a9b13e9025"
+    },
+    {
+      "path": "audio/music_defeat.wav",
+      "bytes": 922364,
+      "sha1": "d37452f7451e"
+    },
+    {
+      "path": "audio/music_menu.wav",
+      "bytes": 729976,
+      "sha1": "f756b705b2d8"
+    },
+    {
+      "path": "audio/music_victory.wav",
+      "bytes": 511604,
+      "sha1": "cdd360c9925b"
+    },
+    {
+      "path": "audio/roar.wav",
+      "bytes": 61782,
+      "sha1": "3783ac8e2867"
+    },
+    {
+      "path": "audio/roll.wav",
+      "bytes": 26504,
+      "sha1": "b3ff76cb65de"
+    },
+    {
+      "path": "audio/shoot.wav",
+      "bytes": 7100,
+      "sha1": "3482acacd36c"
+    },
+    {
+      "path": "audio/slash.wav",
+      "bytes": 9746,
+      "sha1": "a7a69ab47548"
+    },
+    {
+      "path": "audio/slide.wav",
+      "bytes": 19888,
+      "sha1": "08245c68d619"
+    },
+    {
+      "path": "audio/squeak.wav",
+      "bytes": 9746,
+      "sha1": "67fca61740cc"
+    },
+    {
+      "path": "audio/step.wav",
+      "bytes": 4012,
+      "sha1": "a5e4f799f5e2"
+    },
+    {
+      "path": "audio/ult_boom.wav",
+      "bytes": 61782,
+      "sha1": "83baec456f75"
+    },
+    {
+      "path": "audio/ult_charge.wav",
+      "bytes": 44144,
+      "sha1": "b5fe6f52d961"
+    },
+    {
+      "path": "audio/wind.wav",
+      "bytes": 242594,
+      "sha1": "57b81ab5c4e3"
+    },
+    {
+      "path": "bosses/king.json",
+      "bytes": 2392,
+      "sha1": "baa39fc5ca70"
+    },
+    {
+      "path": "bosses/king.png",
+      "bytes": 3404197,
+      "sha1": "70707e209faf"
+    },
+    {
+      "path": "characters/guests.json",
+      "bytes": 364,
+      "sha1": "e687d68425bd"
+    },
+    {
+      "path": "characters/guests.png",
+      "bytes": 229845,
+      "sha1": "9a8d84fcd433"
+    },
+    {
+      "path": "characters/hero.json",
+      "bytes": 2284,
+      "sha1": "cca895b1fc9c"
+    },
+    {
+      "path": "characters/hero.png",
+      "bytes": 1315979,
+      "sha1": "8a30765cee76"
+    },
+    {
+      "path": "characters/hero_extra.json",
+      "bytes": 271,
+      "sha1": "4b0ca790952a"
+    },
+    {
+      "path": "characters/hero_extra.png",
+      "bytes": 134520,
+      "sha1": "2860a071550e"
+    },
+    {
+      "path": "effects/fx.json",
+      "bytes": 2310,
+      "sha1": "b253d5fb092b"
+    },
+    {
+      "path": "effects/fx.png",
+      "bytes": 655561,
+      "sha1": "f3abca92bd77"
+    },
+    {
+      "path": "enemies/mice.json",
+      "bytes": 3722,
+      "sha1": "16fa7444932b"
+    },
+    {
+      "path": "enemies/mice.png",
+      "bytes": 1325265,
+      "sha1": "59f53bcd20c4"
+    },
+    {
+      "path": "environment/bg_far.png",
+      "bytes": 1762169,
+      "sha1": "b10ad25e21a7"
+    },
+    {
+      "path": "environment/castle.png",
+      "bytes": 334342,
+      "sha1": "5a4532b06b05"
+    },
+    {
+      "path": "environment/flag.png",
+      "bytes": 346,
+      "sha1": "22de53afd10f"
+    },
+    {
+      "path": "environment/foreground.png",
+      "bytes": 8210,
+      "sha1": "e31872bcc463"
+    },
+    {
+      "path": "environment/ground.png",
+      "bytes": 149563,
+      "sha1": "5846a956bbbf"
+    },
+    {
+      "path": "environment/hills.png",
+      "bytes": 370992,
+      "sha1": "78c4788190c8"
+    },
+    {
+      "path": "environment/houses.png",
+      "bytes": 173478,
+      "sha1": "a7d08e3a8d99"
+    },
+    {
+      "path": "environment/ice.png",
+      "bytes": 1397,
+      "sha1": "a0d0a769d6e5"
+    },
+    {
+      "path": "environment/lamp.png",
+      "bytes": 784,
+      "sha1": "4ca29ff1964a"
+    },
+    {
+      "path": "environment/layers.json",
+      "bytes": 145,
+      "sha1": "bce2aaa9c450"
+    },
+    {
+      "path": "fonts/Lobster-OFL.txt",
+      "bytes": 4430,
+      "sha1": "4eb11400ad23"
+    },
+    {
+      "path": "fonts/Lobster-Regular.ttf",
+      "bytes": 406076,
+      "sha1": "f72f086abd7d"
+    },
+    {
+      "path": "fonts/Noto-arch-package-LICENSE.txt",
+      "bytes": 11357,
+      "sha1": "7df059597099"
+    },
+    {
+      "path": "fonts/NotoSerifDisplay-Bold.ttf",
+      "bytes": 682480,
+      "sha1": "0007fbf6bfbe"
+    },
+    {
+      "path": "fonts/NotoSerifDisplay-OFL.txt",
+      "bytes": 4350,
+      "sha1": "6ac86eaa8962"
+    },
+    {
+      "path": "snow/snow.json",
+      "bytes": 1725,
+      "sha1": "6cc6a6b6cb7c"
+    },
+    {
+      "path": "snow/snow.png",
+      "bytes": 750823,
+      "sha1": "d1a1c0539e8d"
+    },
+    {
+      "path": "ui/difficulty_challenge.png",
+      "bytes": 70874,
+      "sha1": "0780a6e47e3b"
+    },
+    {
+      "path": "ui/difficulty_classic.png",
+      "bytes": 69091,
+      "sha1": "cd4c4e160b93"
+    },
+    {
+      "path": "ui/difficulty_cozy.png",
+      "bytes": 71248,
+      "sha1": "a37c7a4ce3ee"
+    },
+    {
+      "path": "ui/ui.json",
+      "bytes": 1230,
+      "sha1": "9c267811c8ab"
+    },
+    {
+      "path": "ui/ui.png",
+      "bytes": 209399,
+      "sha1": "adea8638a3ff"
+    },
+    {
+      "path": "ultimate/ultimate.json",
+      "bytes": 1909,
+      "sha1": "d0e0fc5a01e3"
+    },
+    {
+      "path": "ultimate/ultimate.png",
+      "bytes": 1992054,
+      "sha1": "b22e7b9a4370"
+    }
+  ]
+}

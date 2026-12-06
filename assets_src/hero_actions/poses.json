@@ -1,0 +1,14 @@
+{
+  "source": "hero_actions_sheet.png",
+  "pose_order": [
+    "collect",
+    "build",
+    "fall",
+    "roll"
+  ],
+  "integrated": [
+    "collect",
+    "fall"
+  ],
+  "note": "Build and roll include snow props; they are provided separately for further animation work."
+}

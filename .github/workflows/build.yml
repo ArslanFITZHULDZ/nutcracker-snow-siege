@@ -1,0 +1,63 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bin: game.exe
+            name: nutcracker-snow-siege-windows-x86_64
+          - os: ubuntu-latest
+            bin: game
+            name: nutcracker-snow-siege-linux-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --locked --release
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist/bin
+          cp target/release/${{ matrix.bin }} dist/bin/game-$([ "${{ matrix.os }}" = windows-latest ] && echo windows-x86_64.exe || echo linux-x86_64)
+          cp -r assets config README.md dist/
+          if [ "${{ matrix.os }}" = windows-latest ]; then cp START_WINDOWS.bat run_native.bat dist/; else cp run_native.sh dist/; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install system libs for macroquad
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev
+      - name: Headless simulation tests (modes, AI partner, co-op)
+        run: cargo test --locked --release -- --test-threads=1
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Build web version (fails above 100 MiB)
+        run: ./build_web.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nutcracker-snow-siege-web
+          path: dist/web

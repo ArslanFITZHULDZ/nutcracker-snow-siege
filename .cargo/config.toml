@@ -1,0 +1,4 @@
+# The web build imports its JavaScript functions (macroquad's gl.js/audio.js and
+# web/snow_siege.js) at load time, so the linker must allow undefined symbols.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=--allow-undefined"]

@@ -1,0 +1,91 @@
+{
+  "world": {
+    "width": 2700.0,
+    "ground_y": 600.0,
+    "gravity": 2400.0,
+    "castle_x": 470.0,
+    "build_min_x": 560.0,
+    "build_max_x": 2250.0,
+    "spawn_x": 2760.0
+  },
+  "player": {
+    "max_hp": 6,
+    "run_speed": 360.0,
+    "accel": 3000.0,
+    "decel": 3600.0,
+    "air_accel": 1900.0,
+    "ice_accel": 700.0,
+    "ice_decel": 160.0,
+    "jump_speed": 900.0,
+    "jump_cut": 0.45,
+    "coyote_time": 0.11,
+    "jump_buffer": 0.13,
+    "slide_speed": 720.0,
+    "slide_time": 0.42,
+    "slide_ice_bonus": 1.45,
+    "slide_cooldown": 0.35,
+    "shot_cooldown": 0.17,
+    "shot_speed": 1050.0,
+    "shot_damage": 1.0,
+    "shot_cost": 1.0,
+    "slash_cooldown": 0.38,
+    "slash_damage": 2.5,
+    "slash_range": 120.0,
+    "invuln_time": 1.25,
+    "max_snow": 60.0,
+    "start_snow": 16.0,
+    "collect_rate": 26.0,
+    "passive_snow_rate": 0.0,
+    "collect_range": 95.0,
+    "recoil": 70.0
+  },
+  "snow": {
+    "drift_max": 40.0,
+    "drift_regen": 1.1,
+    "drift_regen_storm": 3.0,
+    "roll_cost": 6.0,
+    "roll_start_radius": 18.0,
+    "roll_max_radius": 78.0,
+    "roll_growth": 0.035,
+    "roll_launch_speed": 560.0,
+    "roll_friction": 120.0,
+    "roll_damage_per_radius": 0.16,
+    "puddle_refreeze": 9.0,
+    "melt_multiplier": 3.0
+  },
+  "build": {
+    "wall":    { "cost": 18.0, "hp": 70.0, "width": 120.0 },
+    "tower":   { "cost": 30.0, "hp": 45.0, "width": 100.0, "range": 560.0, "rate": 1.05, "damage": 1.2 },
+    "snowman": { "cost": 22.0, "hp": 40.0, "width": 80.0, "range": 280.0, "rate": 0.9, "damage": 2.0 }
+  },
+  "castle": { "max_hp": 100.0 },
+  "ultimate": {
+    "charge_per_snow": 0.55,
+    "charge_per_hit": 1.6,
+    "charge_per_kill": 4.0,
+    "duration": 4.0,
+    "freeze_time": 3.0,
+    "boss_freeze_time": 0.6,
+    "ball_damage": 1.6,
+    "finale_damage": 12.0,
+    "boss_damage_scale": 0.45,
+    "repair_fraction": 0.25
+  },
+  "enemies": {
+    "runner":    { "hp": 3.0,  "speed": 115.0, "damage": 4.0,  "attack_rate": 0.9, "range": 46.0,  "scale": 0.78, "score": 10 },
+    "swordsman": { "hp": 6.0,  "speed": 82.0,  "damage": 7.0,  "attack_rate": 1.2, "range": 70.0,  "scale": 0.82, "score": 20 },
+    "firebug":   { "hp": 5.0,  "speed": 70.0,  "damage": 5.0,  "attack_rate": 2.0, "range": 300.0, "scale": 0.82, "score": 25 },
+    "musketeer": { "hp": 4.0,  "speed": 76.0,  "damage": 3.0,  "attack_rate": 1.8, "range": 430.0, "scale": 0.8,  "score": 20 },
+    "cannoneer": { "hp": 9.0,  "speed": 42.0,  "damage": 10.0, "attack_rate": 3.6, "range": 640.0, "scale": 0.9,  "score": 35 },
+    "heavy":     { "hp": 22.0, "speed": 36.0,  "damage": 16.0, "attack_rate": 1.6, "range": 70.0,  "scale": 1.25, "score": 60 }
+  },
+  "boss": {
+    "hp": 420.0,
+    "phase2_at": 0.66,
+    "phase3_at": 0.33,
+    "contact_damage": 1,
+    "slash_damage": 1,
+    "move_speed": 150.0,
+    "scale": 0.92
+  }
+}

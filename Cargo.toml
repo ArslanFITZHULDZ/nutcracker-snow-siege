@@ -1,0 +1,28 @@
+[package]
+name = "nutcracker-snow-siege"
+version = "1.0.0"
+edition = "2021"
+description = "NUTCRACKER: SNOW SIEGE — a 1930s rubber-hose Christmas action tower defense"
+license = "MIT"
+
+[[bin]]
+name = "game"
+path = "src/main.rs"
+
+[lib]
+name = "snow_siege"
+path = "src/lib.rs"
+
+[dependencies]
+macroquad = { version = "0.4.16", default-features = false, features = ["audio"] }
+nanoserde = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2
